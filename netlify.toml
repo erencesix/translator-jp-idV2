@@ -1,0 +1,8 @@
+[build]
+  publish = "public"
+  functions = "functions"
+
+[[redirects]]
+  from = "/translate"
+  to = "/.netlify/functions/translate"
+  status = 200

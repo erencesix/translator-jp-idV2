@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語 ↔ Indonesia</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1a1208; --paper: #f5f0e8; --paper2: #ede7d9;
+    --red: #c0392b; --red-light: #f5e6e4; --gold: #b8860b;
+    --muted: #7a6e60; --border: #c8bfb0; --green: #2ecc71;
+  }
+  body {
+    font-family: 'Noto Serif', Georgia, serif;
+    background: var(--paper); color: var(--ink);
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 1.5rem 1rem 4rem;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, var(--border) 31px, var(--border) 32px);
+    background-size: 100% 32px;
+  }
+  header {
+    text-align: center; margin-bottom: 1.5rem; padding-bottom: 1.2rem;
+    border-bottom: 2px solid var(--ink); width: 100%; max-width: 820px; background: var(--paper);
+  }
+  .header-jp { font-family: 'Noto Serif JP', serif; font-size: 12px; color: var(--muted); letter-spacing: 0.2em; margin-bottom: 4px; }
+  h1 { font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 600; letter-spacing: 0.04em; color: var(--ink); }
+  h1 span { color: var(--red); }
+  .subtitle { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; }
+  .main {
+    width: 100%; max-width: 820px;
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    background: var(--paper); border: 1.5px solid var(--ink);
+    border-radius: 2px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink);
+  }
+  .pane { display: flex; flex-direction: column; }
+  .pane-header {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--paper2);
+  }
+  .lang-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .lang-sub { font-family: 'Noto Serif JP', serif; font-size: 13px; color: var(--ink); }
+  .char-count { font-size: 11px; color: var(--muted); font-family: monospace; }
+  textarea {
+    flex: 1; width: 100%; min-height: 220px; padding: 14px;
+    font-family: 'Noto Serif JP', 'Noto Serif', serif; font-size: 16px; line-height: 1.8;
+    color: var(--ink); background: transparent; border: none; outline: none; resize: none;
+  }
+  .divider {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px 4px; gap: 10px;
+    background: var(--paper2); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+  }
+  .swap-btn {
+    font-size: 16px; padding: 8px 7px; background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 3px; cursor: pointer;
+    transition: all 0.2s; line-height: 1;
+  }
+  .swap-btn:hover { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--border);
+    transition: background 0.3s; flex-shrink: 0;
+  }
+  .status-dot.loading { background: var(--gold); animation: pulse 0.8s infinite; }
+  .status-dot.done { background: var(--green); }
+  .status-dot.error { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .output-area {
+    flex: 1; min-height: 220px; padding: 14px;
+    font-family: 'Noto Serif', serif; font-size: 16px; line-height: 1.8;
+    color: var(--ink); white-space: pre-wrap; position: relative;
+  }
+  .placeholder-text { color: var(--muted); font-style: italic; font-size: 14px; }
+  .stamp {
+    position: absolute; bottom: 10px; right: 10px;
+    width: 42px; height: 42px; border: 2px solid var(--red-light); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Noto Serif JP', serif; font-size: 9px; color: var(--red-light);
+    opacity: 0; transition: opacity 0.4s; pointer-events: none;
+  }
+  .stamp.visible { opacity: 1; }
+  .error-msg { font-size: 13px; color: var(--red); font-style: italic; }
+  .bottom-bar {
+    width: 100%; max-width: 820px; margin-top: 1rem;
+    display: flex; justify-content: space-between; align-items: center; padding: 0 4px;
+  }
+  .copy-btn {
+    font-size: 12px; padding: 6px 14px; background: transparent;
+    border: 1px solid var(--border); border-radius: 3px; color: var(--muted);
+    cursor: pointer; font-family: 'Noto Serif', serif; transition: all 0.15s;
+  }
+  .copy-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .copy-btn.copied { border-color: var(--gold); color: var(--gold); }
+  .clear-btn {
+    font-size: 12px; padding: 6px 14px; background: transparent;
+    border: 1px solid var(--border); border-radius: 3px; color: var(--muted);
+    cursor: pointer; font-family: 'Noto Serif', serif; transition: all 0.15s;
+  }
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+  @media (max-width: 600px) {
+    .main { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+    .divider {
+      flex-direction: row; justify-content: center; padding: 8px 16px; gap: 16px;
+      border-left: none; border-right: none;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .swap-btn { padding: 10px 20px; font-size: 18px; }
+    textarea { min-height: 160px; }
+    .output-area { min-height: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-jp" id="header-jp">日本語からインドネシア語への翻訳</div>
+  <h1>Japanese <span>↔</span> Indonesian</h1>
+  <div class="subtitle">Penerjemah berbasis AI · GPT-4o · terjemahan otomatis</div>
+</header>
+
+<div class="main">
+  <div class="pane">
+    <div class="pane-header">
+      <span class="lang-label" id="src-label">日本語 <span class="lang-sub">· Jepang</span></span>
+      <span class="char-count" id="char-count">0 karakter</span>
+    </div>
+    <textarea id="input" placeholder="Mulai mengetik untuk menerjemahkan otomatis…" oninput="onInput()"></textarea>
+  </div>
+
+  <div class="divider">
+    <button class="swap-btn" onclick="swapLangs()" title="Balik bahasa">⇄</button>
+    <div class="status-dot" id="status-dot"></div>
+  </div>
+
+  <div class="pane">
+    <div class="pane-header">
+      <span class="lang-label" id="tgt-label">Bahasa Indonesia</span>
+      <span style="font-size:11px; color:var(--muted);" id="output-status"></span>
+    </div>
+    <div class="output-area" id="output">
+      <span class="placeholder-text">Terjemahan akan muncul otomatis…</span>
+      <div class="stamp"></div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <button class="clear-btn" onclick="clearAll()">Bersihkan</button>
+  <button class="copy-btn" id="copy-btn" onclick="copyOutput()">Salin terjemahan</button>
+</div>
+
+<script>
+  let currentOutput = '';
+  let direction = 'jp-id'; // 'jp-id' or 'id-jp'
+  let debounceTimer = null;
+  let currentRequest = null;
+
+  const LANGS = {
+    'jp-id': {
+      header: '日本語からインドネシア語への翻訳',
+      src: '日本語 <span class="lang-sub">· Jepang</span>',
+      tgt: 'Bahasa Indonesia',
+      placeholder: 'Mulai mengetik untuk menerjemahkan otomatis…'
+    },
+    'id-jp': {
+      header: 'Bahasa Indonesia ke 日本語',
+      src: 'Bahasa Indonesia',
+      tgt: '日本語 <span class="lang-sub">· Jepang</span>',
+      placeholder: 'Mulai mengetik untuk menerjemahkan otomatis…'
+    }
+  };
+
+  function setDot(state) {
+    const dot = document.getElementById('status-dot');
+    dot.className = 'status-dot' + (state ? ' ' + state : '');
+  }
+
+  function onInput() {
+    const val = document.getElementById('input').value;
+    document.getElementById('char-count').textContent = val.length + ' karakter';
+    clearTimeout(debounceTimer);
+    if (!val.trim()) {
+      resetOutput();
+      setDot('');
+      return;
+    }
+    setDot('loading');
+    debounceTimer = setTimeout(doTranslate, 700);
+  }
+
+  function swapLangs() {
+    // Swap direction
+    direction = direction === 'jp-id' ? 'id-jp' : 'jp-id';
+    const lang = LANGS[direction];
+
+    // Update UI labels
+    document.getElementById('header-jp').textContent = lang.header;
+    document.getElementById('src-label').innerHTML = lang.src;
+    document.getElementById('tgt-label').innerHTML = lang.tgt;
+    document.getElementById('input').placeholder = lang.placeholder;
+
+    // Swap input and output text
+    const inputEl = document.getElementById('input');
+    const previousOutput = currentOutput;
+    inputEl.value = previousOutput;
+    document.getElementById('char-count').textContent = previousOutput.length + ' karakter';
+    resetOutput();
+    currentOutput = '';
+
+    // Animate swap button
+    const btn = document.querySelector('.swap-btn');
+    btn.style.transform = 'rotate(180deg)';
+    setTimeout(() => btn.style.transform = '', 300);
+
+    // Auto-translate the swapped text
+    if (previousOutput.trim()) {
+      setDot('loading');
+      debounceTimer = setTimeout(doTranslate, 300);
+    }
+  }
+
+  function resetOutput() {
+    document.getElementById('output').innerHTML = '<span class="placeholder-text">Terjemahan akan muncul otomatis…</span><div class="stamp"></div>';
+    document.getElementById('output-status').textContent = '';
+  }
+
+  function clearAll() {
+    clearTimeout(debounceTimer);
+    document.getElementById('input').value = '';
+    document.getElementById('char-count').textContent = '0 karakter';
+    resetOutput();
+    setDot('');
+    currentOutput = '';
+  }
+
+  async function doTranslate() {
+    const text = document.getElementById('input').value.trim();
+    if (!text) return;
+
+    // Cancel previous in-flight request marker
+    const requestId = Date.now();
+    currentRequest = requestId;
+
+    setDot('loading');
+    document.getElementById('output-status').textContent = 'menerjemahkan…';
+    document.getElementById('output').innerHTML = '<span style="color:var(--muted); font-size:14px; font-style:italic;">⋯</span>';
+
+    try {
+      const res = await fetch('/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, direction })
+      });
+
+      // Ignore stale responses
+      if (currentRequest !== requestId) return;
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      currentOutput = data.translation;
+      document.getElementById('output').innerHTML = escHtml(currentOutput) + '<div class="stamp visible">完了</div>';
+      document.getElementById('output-status').textContent = 'selesai';
+      setDot('done');
+    } catch (e) {
+      if (currentRequest !== requestId) return;
+      document.getElementById('output').innerHTML = '<span class="error-msg">⚠ ' + escHtml(e.message) + '</span>';
+      document.getElementById('output-status').textContent = 'error';
+      setDot('error');
+    }
+  }
+
+  function copyOutput() {
+    if (!currentOutput) return;
+    navigator.clipboard.writeText(currentOutput).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✓ Tersalin!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Salin terjemahan'; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>

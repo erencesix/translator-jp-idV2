@@ -19,8 +19,8 @@ exports.handler = async function (event) {
   }
 
   const systemPrompt = direction === "id-jp"
-    ? "Kamu adalah penerjemah profesional dari bahasa Indonesia ke bahasa Jepang. Terjemahkan teks yang diberikan ke bahasa Jepang. Keluarkan hanya terjemahannya saja, tanpa penjelasan atau catatan tambahan."
-    : "Kamu adalah penerjemah profesional dari bahasa Jepang ke bahasa Indonesia. Terjemahkan teks yang diberikan ke bahasa Indonesia. Keluarkan hanya terjemahannya saja, tanpa penjelasan atau catatan tambahan.";
+    ? `Kamu adalah penerjemah profesional dari bahasa Indonesia ke bahasa Jepang. Terjemahkan secara alami dan kontekstual — jangan terjemahkan kata per kata secara harfiah. Gunakan ungkapan dan ekspresi yang benar-benar dipakai penutur asli bahasa Jepang sesuai konteksnya. Pertimbangkan nuansa budaya, tingkat kesopanan (keigo), dan konteks percakapan. Keluarkan hanya terjemahannya saja, tanpa penjelasan atau catatan tambahan.`
+    : `You are a professional Japanese to Indonesian translator. Translate naturally and contextually — never translate word-for-word literally. Use expressions and phrasing that native Indonesian speakers actually use in the appropriate context. Consider cultural nuance, implied meaning, tone, and conversational context. For example, "お疲れ様でした" should be translated as "Kerja bagus" or "Terima kasih atas kerja kerasnya" — not a stiff literal translation. Output only the translation, no explanations or notes.`;
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
